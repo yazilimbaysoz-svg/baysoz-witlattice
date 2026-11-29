@@ -1,0 +1,53 @@
+# Baysöz Labs <baysozlabs@proton.me> — MIT license.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86
+
+      - name: Install project and gate tools
+        run: |
+          uv venv
+          uv pip install -e .
+          uv pip install pytest ruff semgrep
+
+      - name: Unit and adversarial tests
+        run: uv run pytest -q
+
+      - name: Lint and static analysis
+        run: uv run ruff check --select E,F,W,S,B .
+
+      - name: Security analysis
+        run: uv run semgrep --config p/default --error .
+
+      - name: Supreme Grand Jury Tribunal
+        run: uv run witlattice tribunal --json-out tribunal.json
+
+      - name: Publish SARIF gate report
+        run: uv run witlattice diff tests/fixtures/baseline tests/fixtures/candidate --sarif-out results.sarif --quiet --fail-on none
+
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@74c1aea9df7c0f02e9b7bfe4a8935abf2e5e3aa6
+        with:
+          sarif_file: results.sarif
+        continue-on-error: true

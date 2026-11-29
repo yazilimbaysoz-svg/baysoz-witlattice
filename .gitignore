@@ -1,0 +1,16 @@
+# Baysöz Labs <baysozlabs@proton.me> — MIT license.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+tribunal.json
+results.sarif
+.adversarial-corpus/
